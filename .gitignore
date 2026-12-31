@@ -1,0 +1,21 @@
+# Maven
+backend/target/
+*.class
+*.jar
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Environment variables
+.env
+.env.*
+
+# Node dependencies
+node_modules/
+dist/
+
+# OS files
+.DS_Store
+Thumbs.db
