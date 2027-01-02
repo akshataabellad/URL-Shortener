@@ -1,34 +1,41 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>URL Shortener</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkForge · URL Shortener</title>
+  <link rel="stylesheet" th:href="@{/css/linkforge.css}">
+  <script defer th:src="@{/js/linkforge.js}"></script>
 </head>
 <body>
-    <h1>Shorten a URL</h1>
-
-    <form action="/shorten" method="post">
-        <label for="originalUrl">Enter a URL:</label>
-        <input
-            id="originalUrl"
-            name="originalUrl"
-            type="text"
-            placeholder="https://example.com"
-            required>
-        <button type="submit">Submit</button>
+<header><div class="nav"><a class="brand" th:href="@{/}"><span class="logo">↗</span> LinkForge</a><nav><a th:href="@{/}">Shorten URL</a><a href="#recent">Recent links</a></nav></div></header>
+<main>
+  <section class="intro"><h1>Shorten a long link</h1><p>Simple, fast URL shortening with reliable redirection.</p></section>
+  <section class="panel">
+    <form th:action="@{/shorten}" method="post">
+      <label for="url">Destination URL</label>
+      <div class="input-row"><input id="url" name="originalUrl" type="url" placeholder="https://example.com/long-link" required th:value="${inputUrl}"><button type="button" id="paste" class="secondary">Paste</button></div>
+      <details th:open="${alias != null and !alias.isEmpty()}"><summary>Customize alias (optional)</summary>
+        <label for="alias">Alias · 3–8 letters, numbers, hyphens or underscores</label>
+        <input id="alias" name="alias" maxlength="8" pattern="[A-Za-z0-9_-]{3,8}" placeholder="my-link" th:value="${alias}">
+      </details>
+      <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+      <div class="actions"><span>● &nbsp; Link routing ready</span><button type="submit">Shorten URL →</button></div>
     </form>
-
-    <p th:if="${shortUrl != null}">
-        Your short link:
-        <a th:href="${shortUrl}" th:text="${shortUrl}"></a>
-    </p>
-
-    <p th:if="${error != null}"
-    th:text="${error}"
-    style="color: red;"></p>
-
-    <p th:if="${error != null}" th:text="${error}" style="color: red;"></p>
-    
+  </section>
+  <section class="panel result" th:if="${shortUrl}" aria-live="polite">
+    <div><h2>Link ready</h2><a th:href="${shortUrl}" th:text="${shortUrl}"></a><p class="target" th:text="${targetUrl}"></p></div>
+    <button type="button" class="copy" th:attr="data-url=${shortUrl}">Copy link</button>
+  </section>
+  <section class="panel" id="recent">
+    <div class="section-head"><h2>Recent links</h2><input id="filter" type="search" placeholder="Filter links…" aria-label="Filter recent links"></div>
+    <p class="muted" th:if="${#lists.isEmpty(links)}">No links yet. Create your first short link above.</p>
+    <div class="link-item" th:each="link : ${links}">
+      <div class="link-info"><a th:href="@{/r/{code}(code=${link.code})}" th:text="${baseUrl + '/r/' + link.code}"></a><p class="target" th:text="${link.originalUrl}"></p></div>
+      <div class="link-actions"><span class="badge" th:text="${link.clicks + ' clicks'}"></span><button type="button" class="secondary copy" th:attr="data-url=${baseUrl + '/r/' + link.code}">Copy</button></div>
+    </div>
+  </section>
+</main>
+<footer>LinkForge · URL shortening dashboard</footer>
 </body>
 </html>

@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 
 @Entity
 @Table(name = "short_links")
@@ -21,6 +22,10 @@ public class ShortLink {
     @Column(nullable = false, length = 2048)
     private String originalUrl;
 
+    private Instant createdAt;
+
+    private long clicks;
+
     protected ShortLink() {
         // JPA needs this constructor to load records.
     }
@@ -28,6 +33,7 @@ public class ShortLink {
     public ShortLink(String code, String originalUrl) {
         this.code = code;
         this.originalUrl = originalUrl;
+        this.createdAt = Instant.now();
     }
 
     public String getCode() {
@@ -36,5 +42,13 @@ public class ShortLink {
 
     public String getOriginalUrl() {
         return originalUrl;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public long getClicks() {
+        return clicks;
     }
 }
